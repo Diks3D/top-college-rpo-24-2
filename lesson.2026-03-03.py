@@ -1,11 +1,23 @@
-class Enemy:
-    def __init__(self, enemy_name, health=50, damage=5):
-        self.enemy_name = enemy_name
-        self.damage = damage
+class GameUnits:
+    def __init__(self, name, health=200, damage=30):
+        self.name = name
         self.health = health
+        self.damage = damage
 
     def get_name(self):
-        return self.enemy_name
+        return self.name
+
+    def is_alive(self):
+        return self.health <= 0
+
+    def get_type(self):
+        return self.__class__.__name__
+
+class Enemy(GameUnits):
+    def __init__(self, name, health=50, damage=10):
+        super().__init__(name, health, damage)
+        self.enemy_name = name
+        print(f"{self.get_type()} with name {self.name} was born on this world.")
 
     def attack(self, target):
         target.take_damage(self.damage)
@@ -14,9 +26,6 @@ class Enemy:
     def take_damage(self, amount):
         self.health -= amount
         print(f"{self.enemy_name} now has {self.health} damage")
-
-    def is_alive(self):
-        return self.health > 0
 
 class Goblin(Enemy):
     pass
@@ -32,12 +41,7 @@ class Dragon(Enemy):
         target.take_fire_damage(self.fire_damage)
         print(f"{self.enemy_name} fire attack for {self.fire_damage} damage.")
 
-class Hero:
-    def __init__(self, name="Hero", health=100, damage=40):
-        self.damage = damage
-        self.name = name
-        self.health = health
-
+class Hero(GameUnits):
     def attack(self, target):
         target.take_damage(self.damage)
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} damage.")
@@ -52,9 +56,6 @@ class Hero:
 
     def show_health(self):
         print(f"A hero with name {self.name} now take has {self.health} health")
-
-    def is_alive(self):
-        return self.health > 0
 
 
 hero = Hero("Student", 300)

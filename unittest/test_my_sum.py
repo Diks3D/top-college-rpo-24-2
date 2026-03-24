@@ -1,19 +1,22 @@
-import random
 import unittest
+from my_sum.my_sum_lesson import sum
 
 class TestSum(unittest.TestCase):
 
     def test_sum_list(self):
         lists = [
             [4,2,3,1],
-            [True,2,False,3,4],
             [5,15, -10, 1 , -1],
             [10],
         ]
-        for i in range(4):
+        for i in range(len(lists)):
             test_param = lists[i]
             with self.subTest(f"subtest #{i}"):
                 self.assertEqual(sum(test_param), 10, "Should be 10")
+
+    def test_sum_list_boolen_exception(self):
+        test_param = [True,2,False,3,4]
+        self.assertRaises(ValueError, sum, test_param)
 
     def test_sum_list_fail(self):
         test_param = [5, 2, 3, 4]

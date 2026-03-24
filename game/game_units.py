@@ -1,6 +1,13 @@
+__all__ = [
+    "Hero",
+    "Dragon",
+    "Goblin",
+    "Mage",
+]
+
 import abc
 
-class GameUnits(abc):
+class GameUnits(abc.ABC):
     def __init__(self, name):
         self.name = name
 
@@ -10,9 +17,8 @@ class GameUnits(abc):
     def get_type(self):
         return self.__class__.__name__
 
-class BattleUnits(GameUnits):
-    def __init__(self, name, health, damage):
-        super().__init__(name)
+class BattleUnits(abc.ABC):
+    def __init__(self, health, damage):
         self.health = health
         self.damage = damage
 
@@ -21,55 +27,63 @@ class BattleUnits(GameUnits):
         pass
 
     @abc.abstractmethod
-    def take_damage(self, amount):
+    def take_damage(self, amount, damage_type='physical'):
         pass
 
-    def is_alive(self):
+    def is_not_alive(self):
         return self.health <= 0
 
-class Npc(abc):
-    pass
+#class Npc(abc):
+#   pass
 
-class Enemy(BattleUnits):
+class Enemy(GameUnits, BattleUnits):
     def __init__(self, name, health=50, damage=10):
-        super().__init__(name, health, damage)
-        self.enemy_name = name
+        GameUnits.__init__(self, name)
+        BattleUnits.__init__(self, health, damage)
         print(f"{self.get_type()} with name {self.name} was born on this world.")
 
     def attack(self, target):
-        target.take_damage(self.damage)
-        print(f"{self.enemy_name} attack for {self.damage} damage.")
+        target.take_damage(self.damage, 'physical')
+        print(f"{self.get_type()} with name {self.get_name()} attack for {self.damage} damage.")
 
-    def take_damage(self, amount):
-        self.health -= amount
-        print(f"{self.enemy_name} now has {self.health} damage")
+    def take_damage(self, amount, damage_type):
+        if damage_type == 'magical':
+            self.health -= amount * 1.5
+        else:
+            self.health -= amount
+        print(f"{self.get_type()} with name {self.get_name()} now has {self.health} damage")
 
-class Goblin(BattleUnits):
+class Goblin(Enemy):
     pass
 
-class Dragon(BattleUnits):
-    def __init__(self, enemy_name, health=100, damage=25, fire_damage=20):
-        super().__init__(enemy_name, health, damage)
+class Mage(Enemy):
+    def attack(self, target):
+        target.take_damage(self.damage, 'magical')
+        print(f"{self.get_type()} with name {self.get_name()} attack for {self.damage} damage.")
+
+class Dragon(Enemy):
+    def __init__(self, name, health=100, damage=25, fire_damage=20):
+        super().__init__(name, health, damage)
         self.fire_damage = fire_damage
 
     def attack(self, target):
-        target.take_damage(self.damage)
-        print(f"{self.enemy_name} attack for {self.damage} damage.")
-        target.take_fire_damage(self.fire_damage)
-        print(f"{self.enemy_name} fire attack for {self.fire_damage} damage.")
+        target.take_damage(self.damage, 'physical')
+        print(f"{self.get_type()} with name {self.get_name()} attack for {self.damage} damage.")
+        target.take_damage(self.damage, 'magical')
+        print(f"{self.get_type()} with name {self.get_name()} fire attack for {self.fire_damage} damage.")
 
-class Hero(BattleUnits):
+class Hero(GameUnits, BattleUnits):
+    def __init__(self, name, health=50, damage=10):
+        GameUnits.__init__(self, name)
+        BattleUnits.__init__(self, health, damage)
+        print(f"Hero {self.name} was born on this world.")
+
     def attack(self, target):
-        target.take_damage(self.damage)
+        target.take_damage(self.damage, 'physical')
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} damage.")
 
-    def take_damage(self, amount):
-        self.health -= amount
-        self.show_health()
-
-    def take_fire_damage(self, amount):
-        self.health -= amount * 2
-        self.show_health()
-
-    def show_health(self):
-        print(f"A hero with name {self.name} now take has {self.health} health")
+    def take_damage(self, amount, damage_type):
+        if damage_type == 'magical':
+            self.health -= amount * 1.5
+        else:
+            self.health -= amount

@@ -6,6 +6,11 @@ __all__ = [
 ]
 
 import abc
+import enum
+
+class UnitsDamage(enum.StrEnum):
+    physical = "physical"
+    magical = "magical"
 
 class GameUnits(abc.ABC):
     def __init__(self, name):
@@ -27,7 +32,7 @@ class BattleUnits(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def take_damage(self, amount, damage_type='physical'):
+    def take_damage(self, amount, damage_type):
         pass
 
     def is_not_alive(self):
@@ -43,14 +48,19 @@ class Enemy(GameUnits, BattleUnits):
         print(f"{self.get_type()} with name {self.name} was born on this world.")
 
     def attack(self, target):
-        target.take_damage(self.damage, 'physical')
+        target.take_damage(self.damage, UnitsDamage.physical)
         print(f"{self.get_type()} with name {self.get_name()} attack for {self.damage} damage.")
 
-    def take_damage(self, amount, damage_type):
-        if damage_type == 'magical':
+    def take_damage(self, amount, damage_type=UnitsDamage.physical):
+        if damage_type == UnitsDamage.magical:
             self.health -= amount * 1.5
-        else:
+        elif damage_type == UnitsDamage.physical:
             self.health -= amount
+        else:
+            raise ValueError(f"Damage type {damage_type} not founs in enum UnitsDamage")
+
+        if self.is_not_alive():
+            self.health = 0
         print(f"{self.get_type()} with name {self.get_name()} now has {self.health} damage")
 
 class Goblin(Enemy):
@@ -67,9 +77,9 @@ class Dragon(Enemy):
         self.fire_damage = fire_damage
 
     def attack(self, target):
-        target.take_damage(self.damage, 'physical')
+        target.take_damage(self.damage, UnitsDamage.physical)
         print(f"{self.get_type()} with name {self.get_name()} attack for {self.damage} damage.")
-        target.take_damage(self.damage, 'magical')
+        target.take_damage(self.damage, UnitsDamage.magical)
         print(f"{self.get_type()} with name {self.get_name()} fire attack for {self.fire_damage} damage.")
 
 class Hero(GameUnits, BattleUnits):
@@ -79,11 +89,16 @@ class Hero(GameUnits, BattleUnits):
         print(f"Hero {self.name} was born on this world.")
 
     def attack(self, target):
-        target.take_damage(self.damage, 'physical')
+        target.take_damage(self.damage, UnitsDamage.physical)
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} damage.")
 
-    def take_damage(self, amount, damage_type):
-        if damage_type == 'magical':
+    def take_damage(self, amount, damage_type=UnitsDamage.physical):
+        if damage_type == UnitsDamage.magical:
             self.health -= amount * 1.5
-        else:
+        elif damage_type == UnitsDamage.physical:
             self.health -= amount
+        else:
+            raise ValueError(f"Damage type {damage_type} not founs in enum UnitsDamage")
+
+        if self.is_not_alive():
+            self.health = 0

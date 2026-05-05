@@ -1,6 +1,7 @@
 import configparser
 import os
 import json
+from pathlib import Path
 
 ROOT_DIR = os.path.dirname(os.path.abspath(f"{__file__}/.."))
 # print(__file__)
@@ -50,6 +51,11 @@ with open(enemy_names_file_path, "r") as file3:
     enemy_names = json.load(file3)
 
 print(enemy_names)
+
+print(Path(__file__))
+print(Path(__file__).parent)
+print(Path(__file__).parent.parent)
+print(Path(Path.cwd()).parent)
 
 
 

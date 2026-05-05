@@ -16,7 +16,7 @@ class GameFactory(abc.ABC):
 class HeroFactory(GameFactory):
     def __init__(self, hero_names=None):
         if hero_names is None:
-            self.hero_names = "NoobHero"
+            self.hero_names = ["NoobHero"]
         else:
             self.hero_names = hero_names
 
@@ -25,10 +25,10 @@ class HeroFactory(GameFactory):
         return Hero(hero_name, 250, 50)
 
 class EnemyFactory(GameFactory):
-    def __init__(self, dragon_names, goblin_names, mage_names):
-        self.dragon_names = dragon_names
-        self.goblin_names = goblin_names
-        self.mage_names = mage_names
+    def __init__(self, enemy_names :dict):
+        self.dragon_names = enemy_names["dragon_names"]
+        self.goblin_names = enemy_names["goblin_names"]
+        self.mage_names = enemy_names["mage_names"]
 
     def create(self, enemy_type):
         match enemy_type:

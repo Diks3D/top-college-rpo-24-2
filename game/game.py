@@ -3,26 +3,38 @@ __all__ = [
 ]
 
 import random
+import json
+from settings import *
+from .factories import *
 from .service_container import ServiceContainer
 
 class Game():
-    def __init__(self, config=None):
-        self.hero_factory = ServiceContainer.get_service('hero_factory')
-        self.enemy_factory = ServiceContainer.get_service('enemy_factory')
+    def __init__(self):
         self.hero = None
         self.enemies = []
-        if config is None:
-            self.config = {}
-        else:
-            self.config=config
+        hero_names = []
+        with open(ROOT_DIR / base.HERO_NAMES_FILE_PATH, "r") as file:
+            for line in file:
+                hero_names.append(line.strip().strip('"'))
+
+        enemy_names = []
+        with open(ROOT_DIR / base.ENEMY_NAMES_FILE_PATH, "r") as file:
+            enemy_names = json.load(file)
+
+        hero_factory = HeroFactory(hero_names)
+        enemy_factory = EnemyFactory(enemy_names)
+        ServiceContainer.set_service('hero_factory', hero_factory)
+        ServiceContainer.set_service('enemy_factory', enemy_factory)
 
     def load_game(self):
         if self.hero is None:
-            self.hero = self.hero_factory.create()
+            hero_factory = ServiceContainer.get_service('hero_factory')
+            self.hero = hero_factory.create()
 
         if len(self.enemies) == 0:
-            for enemy_class in random.choices(self.config.get("enemy_types"), weights=self.config.get("enemy_born_chances"), k=4):
-                self.enemies.append(self.enemy_factory.create(enemy_class))
+            enemy_factory = ServiceContainer.get_service('enemy_factory')
+            for enemy_class in random.choices(base.ENEMY_CLASSES, weights=base.BORN_CHANCES, k=4):
+                self.enemies.append(enemy_factory.create(enemy_class))
 
     def create_hero(self):
         pass

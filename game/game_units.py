@@ -63,6 +63,9 @@ class Enemy(GameUnits, BattleUnits):
             self.health = 0
         print(f"{self.get_type()} with name {self.get_name()} now has {self.health} damage")
 
+    def __repr__(self):
+        return f"{self.__class__.__name__}('{self.name}', '{self.health}', '{self.damage}')"
+
 class Goblin(Enemy):
     pass
 
@@ -81,6 +84,9 @@ class Dragon(Enemy):
         print(f"{self.get_type()} with name {self.get_name()} attack for {self.damage} damage.")
         target.take_damage(self.damage, UnitsDamage.magical)
         print(f"{self.get_type()} with name {self.get_name()} fire attack for {self.fire_damage} damage.")
+
+    def __repr__(self):
+        return f"Dragon('{self.name}', '{self.health}', '{self.damage}', '{self.fire_damage}')"
 
 class Hero(GameUnits, BattleUnits):
     def __init__(self, name, health=50, damage=10):
@@ -102,3 +108,6 @@ class Hero(GameUnits, BattleUnits):
 
         if self.is_not_alive():
             self.health = 0
+
+    def __repr__(self):
+        return f"Hero('{self.name}', '{self.health}', '{self.damage}')"

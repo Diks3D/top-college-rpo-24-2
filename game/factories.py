@@ -7,6 +7,11 @@ import random
 import abc
 from .game_units import *
 
+class EnemyNamesDTO:
+    dragon_names :list
+    goblin_names :list
+    mage_names :list
+
 class GameFactory(abc.ABC):
 
     @abc.abstractmethod

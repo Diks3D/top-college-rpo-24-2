@@ -115,13 +115,17 @@ print(dir(my_music))
 print(len(my_music))
 
 #https://docs.python.org/3/library/dataclasses.html
-@dataclass
+@dataclass(eq=True)
 class Account():
     user_name :str
     role :str = "user"
 
+    # def __eq__(self, other): # if @dataclass(eq=False)
+    #     return self.user_name == other.user_name and self.role == other.role
+
 acc1 = Account("Student", "student")
 acc2 = Account("Admin", "admin")
+acc3 = Account(user_name='Admin', role='admin')
 
 print(acc1)
 print(acc2)
@@ -129,3 +133,147 @@ print(acc2.user_name)
 print(acc2.role)
 print(repr(acc1))
 print(repr(acc2))
+print(repr(acc3))
+
+print("acc1 == acc2", acc1 == acc2)
+print("acc2 == acc3", acc2 == acc3)
+
+class Point():
+
+    def __init__(self, x, y):
+        self._x:int = x
+        self._y:int = y
+
+    def __add__(self, other):
+        if isinstance(other, Point):
+            return Point(self._x + other._x, self._y + other._y) # return mew object!
+        elif isinstance(other, int):
+            return Point(self._x + other, self._y + other)
+
+        return NotImplemented
+
+    def __iadd__(self, other):
+        if isinstance(other, Point):
+            self._x += other._x
+            self._y += other._y
+            return self # return this instance
+
+        return NotImplemented
+
+    def __eq__(self, other):
+        if isinstance(other, Point):
+            return self._x == other._x and self._y == other._y
+
+        return NotImplemented
+
+    def __ne__(self, other):
+        if isinstance(other, Point):
+            return self._x != other._x and self._y != other._y
+
+        return NotImplemented
+
+    def __mul__(self, scalar):
+        if isinstance(scalar, int):
+            self._x *= scalar
+            self._y *= scalar
+            return self
+
+        return NotImplemented
+
+    def __neg__(self):
+        return Point(-self._x, -self._y)
+
+    def __pos__(self):
+        return self
+
+    def __abs__(self):
+        return (self._x ** 2 + self._y ** 2) ** 0.5
+
+    def __repr__(self):
+        return f"Point('{self._x}', '{self._y}')"
+
+pt1 = Point(2,2)
+pt2 = Point(3,4)
+pt3 = Point(3,4)
+
+print(pt1)
+print(pt2)
+print(pt3)
+print(repr(pt1))
+print(repr(pt2))
+
+pt4 = pt2 + pt2 # method __add__
+print("pt2 + pt2", pt4)
+print("pt1 is pt3", pt1 is pt4)
+print("pt2 is pt3", pt2 is pt4)
+
+pt1 += pt2 # method __iadd__
+print("pt1 after pt1 += pt2", pt1)
+print("pt1 + 3", pt1 + 3) # method __iadd__
+
+print("pt1 == pt2", pt1 == pt2)  # method __eq__
+print("pt2 == pt3", pt2 == pt3)
+
+print("pt1 != pt2", pt1 != pt2) # method __ne__
+print("pt2 != pt3", pt2 != pt3)
+
+print("pt1", pt1)
+print("pt1 * 3", pt1 * 3)
+
+print("+pt1", +pt1) # method __pos__
+print("-pt1", -pt1) # method __neg__
+
+print("abs(pt2)", abs(pt2)) # method __abs__
+
+import functools
+
+@functools.total_ordering
+class Version():
+
+    def __init__(self, major, minor, patch):
+        self._major: int = major
+        self._minor: int = minor
+        self._patch: int = patch
+
+    @classmethod
+    def from_string(cls, version_str: str):
+        return Version(*map(int, version_str.split(".")))
+
+    def __str__(self):
+        return f"{self._major}.{self._minor}.{self._patch}"
+
+    def __lt__(self, other):
+        if isinstance(other, Version):
+            return (self._major, self._minor, self._patch) < (other._major, other._minor, other._patch)
+
+        return NotImplemented
+
+    def __eq__(self, other):
+        if isinstance(other, Version):
+            return (self._major == other._major
+                    and self._minor == other._minor
+                    and self._patch == other._patch)
+
+        return NotImplemented
+
+    def __repr__(self):
+        return f"Version('{self._major}', '{self._minor}', '{self._patch}')"
+
+v1 = Version(1, 2, 3)
+v2 = Version(1, 5, 5)
+v3 = Version(1, 2, 3)
+
+print("v1 == v2", v1 == v2) # False, method __eq__
+print("v1 == v3", v1 == v3) # True, method __eq__
+print("v1 != v2", v1 != v2) # True, method not __eq__
+print("v1 != v3", v1 != v3) # False, method not __eq__
+print("v1 < v2", v1 < v2) # True, method __lt__
+print("v1 < v3", v1 < v3) # False, method __lt__
+print("v1 <= v2", v1 <= v2) # True, method __lt__ and __eq__
+print("v1 <= v2", v1 <= v3) # True, method __lt__ and __eq__
+print("v1 > v2", v1 > v2) # False, method not __lt__
+print("v1 >= v3", v1 >= v3) # True, method not __lt__ and __eq__
+
+v4_string = str(v3)
+print(v4_string)
+print(repr(Version.from_string(v4_string)))

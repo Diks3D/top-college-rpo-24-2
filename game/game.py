@@ -13,13 +13,12 @@ class Game():
         self.hero = None
         self.enemies = []
         hero_names = []
-        with open(ROOT_DIR / HERO_NAMES_FILE_PATH, "r") as file:
+        with open(ROOT_DIR / base.HERO_NAMES_FILE_PATH, "r") as file:
             for line in file:
                 hero_names.append(line.strip().strip('"'))
 
-        enemy_names = []
-        with open(ROOT_DIR / ENEMY_NAMES_FILE_PATH, "r") as file:
-            enemy_names = json.load(file)
+        with open(ROOT_DIR / base.ENEMY_NAMES_FILE_PATH, "r") as file:
+            enemy_names = EnemyNamesDTO.from_json(json.load(file))
 
         hero_factory = HeroFactory(hero_names)
         enemy_factory = EnemyFactory(enemy_names)
@@ -33,7 +32,7 @@ class Game():
 
         if len(self.enemies) == 0:
             enemy_factory = ServiceContainer.get_service('enemy_factory')
-            for enemy_class in random.choices(ENEMY_CLASSES, weights=BORN_CHANCES, k=4):
+            for enemy_class in random.choices(base.ENEMY_CLASSES, weights=base.BORN_CHANCES, k=4):
                 self.enemies.append(enemy_factory.create(enemy_class))
 
     def create_hero(self):
